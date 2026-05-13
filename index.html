@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mediterranean Grad Trip — Drive It</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- The map fills the viewport -->
+  <div id="map"></div>
+
+  <!-- Title card / intro (dismissable) -->
+  <div id="intro" class="intro-card">
+    <h1>Mediterranean Grad Trip</h1>
+    <p class="subtitle">Barcelona → Tarragona → Andorra → Carcassonne → Provence → Côte d'Azur → Cinque Terre → Milan</p>
+    <p class="dates">June 17 – 28, 2026 · 12 days, 11 nights</p>
+    <div class="controls-hint">
+      <h3>Drive the trip</h3>
+      <p><kbd>↑</kbd> <kbd>W</kbd> drive forward &nbsp;·&nbsp; <kbd>↓</kbd> <kbd>S</kbd> reverse</p>
+      <p><kbd>Space</kbd> stop &nbsp;·&nbsp; <kbd>T</kbd> auto-tour &nbsp;·&nbsp; <kbd>C</kbd> recenter on car</p>
+      <p>Pan and zoom the map freely. Tap a landmark photo for its story.</p>
+    </div>
+    <button id="start-btn">Start Driving →</button>
+  </div>
+
+  <!-- Recenter button (top-right) — appears when the user has panned/zoomed away -->
+  <button id="recenter-btn" class="recenter-btn">
+    <span class="recenter-icon">↺</span> Center on car <kbd style="background:rgba(255,255,255,0.18);color:white;border:none;font-size:10px;padding:1px 5px;margin-left:4px;">C</kbd>
+  </button>
+
+  <!-- HUD: top-left -->
+  <div id="hud" class="hud hidden">
+    <div class="hud-row">
+      <div class="hud-label">Near</div>
+      <div class="hud-value" id="hud-near">Tarragona</div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-label">Next stop</div>
+      <div class="hud-value" id="hud-next">Andorra · — km</div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-label">Speed</div>
+      <div class="hud-value" id="hud-speed">0 km/h</div>
+    </div>
+    <div class="hud-progress">
+      <div class="hud-progress-fill" id="hud-progress-fill"></div>
+    </div>
+    <div class="hud-row">
+      <div class="hud-label">Visited</div>
+      <div class="hud-value" id="hud-visited">0 / 8</div>
+    </div>
+  </div>
+
+  <!-- The crew — bottom-left, animated SVG headshots -->
+  <div id="crew" class="crew-panel hidden">
+    <div class="crew-title">The Crew</div>
+    <div class="crew-row" id="crew-row"></div>
+  </div>
+
+  <!-- Mobile / touch controls (shown on small screens) -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <button class="tc-btn" data-key="ArrowLeft" aria-label="Steer left">◀</button>
+    <button class="tc-btn tc-fwd" data-key="ArrowUp" aria-label="Accelerate">▲</button>
+    <button class="tc-btn" data-key="ArrowDown" aria-label="Brake">▼</button>
+    <button class="tc-btn" data-key="ArrowRight" aria-label="Steer right">▶</button>
+  </div>
+
+  <!-- Stop panel (slides in from right) -->
+  <aside id="panel" class="panel hidden">
+    <button class="panel-close" id="panel-close" aria-label="Close">×</button>
+    <div class="panel-hero">
+      <img id="panel-hero-img" src="" alt="" />
+      <div class="panel-hero-overlay">
+        <h2 id="panel-title">—</h2>
+        <p id="panel-dates">—</p>
+      </div>
+    </div>
+    <div class="panel-body">
+      <section class="panel-section">
+        <h3>History</h3>
+        <div id="panel-history"></div>
+      </section>
+      <section class="panel-section">
+        <h3>Gallery</h3>
+        <div id="panel-gallery" class="gallery"></div>
+      </section>
+      <section class="panel-section">
+        <h3>What we're doing here</h3>
+        <ul id="panel-activities"></ul>
+      </section>
+      <section class="panel-section">
+        <h3>Where we're eating</h3>
+        <div id="panel-food"></div>
+      </section>
+      <section class="panel-section">
+        <h3>Where we're sleeping</h3>
+        <div id="panel-hotel"></div>
+      </section>
+      <section class="panel-section">
+        <h3>The drive here</h3>
+        <div id="panel-drive"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Welcome banner that flies in when entering a stop -->
+  <div id="banner" class="banner hidden">
+    <span class="banner-icon">📍</span>
+    <span id="banner-text">Welcome to —</span>
+  </div>
+
+  <!-- Lightbox for gallery images -->
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lightbox-img" src="" alt="" />
+    <button id="lightbox-close" aria-label="Close">×</button>
+  </div>
+
+  <!-- Leaflet + game scripts (order matters: data → routes → landmarks → map → game → crew) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="routes.js"></script>
+  <script src="landmarks.js"></script>
+  <script src="map.js"></script>
+  <script src="game.js"></script>
+  <script src="crew.js"></script>
+
+</body>
+</html>

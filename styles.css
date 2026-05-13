@@ -1,0 +1,866 @@
+/* ========================================
+   Mediterranean Grad Trip — driving game
+   Palette: navy / terracotta / cream / gold
+   ======================================== */
+
+:root {
+  --navy:       #0B2545;
+  --navy-soft:  #13315C;
+  --terracotta: #C44536;
+  --terracotta-soft: #E07A5F;
+  --cream:      #F8F4E3;
+  --gold:       #D4A017;
+  --ink:        #1A1A1A;
+  --paper:      #FFFFFF;
+  --shadow:     0 10px 40px rgba(11, 37, 69, 0.25);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--navy);
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--cream);
+  border: 1px solid #c0b8a0;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 12px;
+  color: var(--navy);
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* ===== Map fills viewport ===== */
+#map {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: #a4c8e1;
+}
+
+/* ===== Intro card ===== */
+.intro-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1000;
+  background: var(--cream);
+  color: var(--navy);
+  padding: 40px 50px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  max-width: 560px;
+  width: calc(100% - 40px);
+  text-align: center;
+  border-top: 6px solid var(--terracotta);
+}
+.intro-card.hidden { display: none; }
+
+.intro-card h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 36px;
+  margin: 0 0 8px;
+  color: var(--navy);
+  letter-spacing: -0.5px;
+}
+
+.intro-card .subtitle {
+  font-size: 14px;
+  color: var(--navy-soft);
+  margin: 0 0 4px;
+}
+
+.intro-card .dates {
+  font-size: 13px;
+  color: var(--terracotta);
+  font-weight: 600;
+  margin: 0 0 24px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.controls-hint {
+  background: white;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 0 0 24px;
+  text-align: left;
+  border: 1px solid #e8e2cc;
+}
+.controls-hint h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--terracotta);
+}
+.controls-hint p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: var(--navy);
+}
+
+#start-btn {
+  background: var(--terracotta);
+  color: white;
+  border: none;
+  padding: 14px 32px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  transition: background 0.2s, transform 0.1s;
+}
+#start-btn:hover { background: #a83a2c; }
+#start-btn:active { transform: scale(0.98); }
+
+/* ===== HUD (top-left) ===== */
+.hud {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 500;
+  background: rgba(11, 37, 69, 0.92);
+  color: var(--cream);
+  padding: 14px 18px;
+  border-radius: 10px;
+  min-width: 220px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 13px;
+  border-left: 3px solid var(--terracotta);
+}
+.hud.hidden { display: none; }
+
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 3px 0;
+}
+
+.hud-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(248, 244, 227, 0.55);
+}
+
+.hud-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-progress {
+  height: 4px;
+  background: rgba(248, 244, 227, 0.15);
+  border-radius: 2px;
+  margin: 10px 0 6px;
+  overflow: hidden;
+}
+.hud-progress-fill {
+  height: 100%;
+  background: var(--gold);
+  width: 0%;
+  transition: width 0.6s ease;
+}
+
+/* ===== Touch controls (mobile) ===== */
+.touch-controls {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 500;
+  display: none;
+  gap: 8px;
+}
+.touch-controls.visible { display: flex; }
+
+.tc-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(11, 37, 69, 0.85);
+  color: var(--cream);
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: var(--shadow);
+}
+.tc-btn:active { background: var(--terracotta); transform: scale(0.95); }
+.tc-fwd { background: var(--terracotta); }
+
+@media (max-width: 768px) {
+  .touch-controls.visible { display: flex; }
+  .hud { font-size: 11px; min-width: 180px; padding: 10px 14px; top: 8px; left: 8px; }
+  .hud-value { font-size: 12px; }
+  .intro-card { padding: 30px 24px; }
+  .intro-card h1 { font-size: 28px; }
+}
+
+/* ===== Side panel (slides in from right) ===== */
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 480px;
+  max-width: 100%;
+  background: var(--cream);
+  z-index: 700;
+  overflow-y: auto;
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+  transform: translateX(100%);
+  transition: transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.panel.open { transform: translateX(0); }
+.panel.hidden { /* JS toggles .open; nothing here */ }
+
+.panel-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 10;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.panel-close:hover { background: rgba(0, 0, 0, 0.8); }
+
+.panel-hero {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  overflow: hidden;
+  background: var(--navy);
+}
+.panel-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.panel-hero-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 50px 24px 18px;
+  background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+  color: white;
+}
+.panel-hero-overlay h2 {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  margin: 0 0 4px;
+  letter-spacing: -0.3px;
+}
+.panel-hero-overlay p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gold);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.panel-body {
+  padding: 24px;
+}
+
+.panel-section {
+  margin-bottom: 28px;
+}
+.panel-section h3 {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: var(--terracotta);
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(196, 69, 54, 0.2);
+  letter-spacing: 0.2px;
+}
+.panel-section p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--navy);
+  margin: 0 0 12px;
+}
+.panel-section ul {
+  margin: 0;
+  padding-left: 20px;
+}
+.panel-section li {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.food-item, .hotel-item, .drive-item {
+  background: white;
+  padding: 12px 14px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  border-left: 3px solid var(--gold);
+}
+.food-item strong, .hotel-item strong {
+  display: block;
+  color: var(--navy);
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.food-item span, .hotel-item span, .drive-item span {
+  font-size: 13px;
+  color: var(--navy-soft);
+  line-height: 1.5;
+}
+.hotel-item .price {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--navy);
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.gallery img:hover {
+  transform: scale(1.04);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+}
+
+@media (max-width: 768px) {
+  .panel { width: 100%; }
+  .panel-hero { height: 220px; }
+  .panel-hero-overlay h2 { font-size: 26px; }
+}
+
+/* ===== Welcome banner (top, slides down) ===== */
+.banner {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translate(-50%, -200%);
+  z-index: 800;
+  background: var(--terracotta);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 50px;
+  box-shadow: 0 8px 24px rgba(196, 69, 54, 0.5);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: transform 0.55s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.banner.visible { transform: translate(-50%, 0); }
+.banner-icon { font-size: 18px; }
+
+/* ===== Lightbox ===== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.lightbox.hidden { display: none; }
+.lightbox img {
+  max-width: 90vw;
+  max-height: 90vh;
+  border-radius: 4px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+#lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 24px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  font-size: 26px;
+}
+#lightbox-close:hover { background: rgba(255, 255, 255, 0.3); }
+
+/* ===== Car & marker custom icons ===== */
+.car-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  /* rotation is applied inline */
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.4));
+  transition: transform 0.05s linear;
+}
+
+.stop-marker {
+  background: var(--terracotta);
+  color: white;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: Georgia, serif;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+  border: 2px solid white;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stop-marker span { transform: rotate(45deg); }
+.stop-marker:hover {
+  transform: rotate(-45deg) scale(1.18);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+}
+.stop-marker.visited {
+  background: var(--gold);
+  color: var(--navy);
+}
+
+/* Leaflet polyline tweaks (terracotta + pulse on the active leg) */
+.leaflet-overlay-pane path.route {
+  stroke: var(--terracotta);
+  stroke-width: 4;
+  stroke-dasharray: 8 6;
+  stroke-linecap: round;
+  opacity: 0.85;
+  animation: dashflow 1.2s linear infinite;
+}
+@keyframes dashflow {
+  to { stroke-dashoffset: -28; }
+}
+.leaflet-overlay-pane path.route-completed {
+  stroke: var(--gold);
+  stroke-width: 4;
+  stroke-dasharray: none;
+  opacity: 0.85;
+  animation: none;
+}
+
+/* Leaflet default attribution should be readable */
+.leaflet-control-attribution {
+  background: rgba(255, 255, 255, 0.7) !important;
+  font-size: 10px !important;
+}
+
+/* Leaflet layer-switcher styling */
+.leaflet-control-layers {
+  background: rgba(11, 37, 69, 0.92) !important;
+  color: var(--cream) !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: var(--shadow) !important;
+  backdrop-filter: blur(6px);
+}
+.leaflet-control-layers-toggle {
+  background-image: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  position: relative;
+}
+.leaflet-control-layers-toggle::after {
+  content: '🗺️';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.leaflet-control-layers-expanded {
+  padding: 10px 14px !important;
+  font-family: system-ui, sans-serif;
+  font-size: 13px;
+}
+.leaflet-control-layers-expanded label {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 !important;
+  cursor: pointer;
+}
+.leaflet-control-layers-expanded label:hover { color: var(--gold); }
+.leaflet-control-layers-expanded input[type="radio"] { accent-color: var(--terracotta); }
+.leaflet-control-layers-separator { border-color: rgba(255,255,255,0.15) !important; }
+
+/* ===== Landmark markers (Apple-Maps-3D-ish) ===== */
+.landmark-wrap {
+  /* Leaflet's divIcon wraps this — center it on the geographic point */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.landmark-marker {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  /* Layered shadows fake a "lifted" 3D pin */
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.15),
+    0 8px 14px rgba(0, 0, 0, 0.22),
+    inset 0 -10px 14px rgba(0, 0, 0, 0.18),
+    inset 0 6px 10px rgba(255, 255, 255, 0.15);
+  opacity: 0.7;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+  cursor: pointer;
+  pointer-events: auto;
+  position: relative;
+}
+.landmark-marker:hover {
+  opacity: 1;
+  transform: translateY(-14px) scale(1.18);
+  border-color: var(--gold);
+  box-shadow:
+    0 4px 8px rgba(0, 0, 0, 0.2),
+    0 18px 32px rgba(11, 37, 69, 0.32),
+    inset 0 -8px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+}
+/* tiny pin-stem below the icon for the lifted-pin feel */
+.landmark-marker::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 8px;
+  height: 8px;
+  background: rgba(11, 37, 69, 0.45);
+  border-radius: 50%;
+  transform: translateX(-50%);
+  filter: blur(2px);
+}
+.landmark-marker.visited-nearby {
+  opacity: 0.9;
+  border-color: var(--gold);
+}
+
+/* Hover label below the marker */
+.landmark-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  margin-top: 2px;
+  white-space: nowrap;
+  background: rgba(11, 37, 69, 0.94);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  letter-spacing: 0.2px;
+}
+.landmark-marker:hover .landmark-label {
+  opacity: 1;
+}
+
+/* Landmark popup styling (Leaflet popup) */
+.leaflet-popup.landmark-popup .leaflet-popup-content-wrapper {
+  background: var(--cream);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(11, 37, 69, 0.35);
+  padding: 0;
+  overflow: hidden;
+}
+.leaflet-popup.landmark-popup .leaflet-popup-content {
+  margin: 0;
+  width: 280px !important;
+}
+.leaflet-popup.landmark-popup .leaflet-popup-tip {
+  background: var(--cream);
+}
+.landmark-popup-img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+.landmark-popup-body {
+  padding: 12px 14px 14px;
+}
+.landmark-popup-kind {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--terracotta);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 0 0 4px;
+}
+.landmark-popup-name {
+  font-family: Georgia, serif;
+  font-size: 18px;
+  color: var(--navy);
+  margin: 0 0 8px;
+  letter-spacing: -0.2px;
+}
+.landmark-popup-blurb {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--navy);
+  margin: 0;
+}
+
+/* ===== Recenter button (appears when user has panned away) ===== */
+.recenter-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 600;
+  background: var(--terracotta);
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  box-shadow: 0 6px 18px rgba(196, 69, 54, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+.recenter-btn.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.recenter-btn:hover { background: #a83a2c; }
+.recenter-btn .recenter-icon {
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .recenter-btn { top: auto; bottom: 100px; right: 12px; }
+}
+
+/* ===== Crew widget (bottom-left) ============================== */
+.crew-panel {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 500;
+  background: rgba(11, 37, 69, 0.92);
+  padding: 8px 12px 10px;
+  border-radius: 12px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-left: 3px solid var(--gold);
+  box-shadow: var(--shadow);
+}
+.crew-panel.hidden { display: none; }
+
+.crew-title {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.8px;
+  color: rgba(248, 244, 227, 0.55);
+  margin: 0 0 6px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.crew-row {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+
+.crew-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 50px;
+  cursor: default;
+}
+
+.crew-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #F5C9A4;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+              box-shadow 0.3s, border-color 0.3s;
+}
+.crew-avatar svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.crew-name {
+  font-size: 11px;
+  color: var(--cream);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* --- Mouth visibility (default: only "normal" shows) --- */
+.crew-avatar .mouth-smile,
+.crew-avatar .mouth-laugh,
+.crew-avatar .teeth,
+.crew-avatar .cheek { display: none; }
+
+.crew-cell.smile .crew-avatar .mouth-normal,
+.crew-cell.smile .crew-avatar .mouth-laugh { display: none; }
+.crew-cell.smile .crew-avatar .mouth-smile { display: block; }
+.crew-cell.smile .crew-avatar .cheek { display: block; opacity: 0.7; }
+
+.crew-cell.laugh .crew-avatar .mouth-normal,
+.crew-cell.laugh .crew-avatar .mouth-smile { display: none; }
+.crew-cell.laugh .crew-avatar .mouth-laugh,
+.crew-cell.laugh .crew-avatar .teeth { display: block; }
+.crew-cell.laugh .crew-avatar .cheek { display: block; opacity: 0.9; }
+
+/* --- Eye squint when laughing (SVG transforms need transform-box) --- */
+.crew-avatar .eye {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.15s ease;
+}
+.crew-avatar .eye-shine {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.15s ease;
+}
+.crew-cell.laugh .crew-avatar .eye {
+  transform: scaleY(0.35);
+}
+.crew-cell.laugh .crew-avatar .eye-shine {
+  transform: scaleY(0.35);
+}
+.crew-cell.smile .crew-avatar .eye {
+  transform: scaleY(0.7);
+}
+
+/* --- Eyebrows arch up slightly when reacting --- */
+.crew-avatar .brow {
+  transform-origin: center;
+  transform-box: fill-box;
+  transition: transform 0.2s ease;
+}
+.crew-cell.smile .crew-avatar .brow,
+.crew-cell.laugh .crew-avatar .brow {
+  transform: translateY(-1px);
+}
+
+/* --- Shake / lift animations --- */
+@keyframes laugh-shake {
+  0%   { transform: scale(1) translateY(0); }
+  15%  { transform: scale(1.14) translateY(-3px) rotate(-2deg); }
+  30%  { transform: scale(0.97) translateY(0) rotate(2deg); }
+  45%  { transform: scale(1.10) translateY(-2px) rotate(-1deg); }
+  60%  { transform: scale(0.99) translateY(0); }
+  100% { transform: scale(1) translateY(0); }
+}
+.crew-cell.laugh .crew-avatar {
+  animation: laugh-shake 0.85s ease-out;
+  border-color: var(--gold);
+  box-shadow:
+    0 6px 12px rgba(212, 160, 23, 0.45),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.12);
+}
+.crew-cell.smile .crew-avatar {
+  transform: translateY(-3px) scale(1.04);
+  border-color: rgba(255, 255, 255, 1);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.3),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Highlight the name too while reacting */
+.crew-cell.smile .crew-name,
+.crew-cell.laugh .crew-name {
+  color: var(--gold);
+}
+
+@media (max-width: 768px) {
+  .crew-panel { padding: 6px 8px 8px; bottom: 8px; left: 8px; }
+  .crew-cell { width: 42px; }
+  .crew-avatar { width: 38px; height: 38px; }
+  .crew-name { font-size: 10px; }
+}
